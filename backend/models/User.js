@@ -6,8 +6,7 @@ const userSchema = new mongoose.Schema({
   password: String,
   role: {
     type: String,
-    enum: ["user", "owner"],
-    default: "user"
+    default: "both" // 👈 KEY POINT
   }
 });
 

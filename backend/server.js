@@ -9,11 +9,11 @@ const bookingRoutes = require("./routes/bookingRoutes")
 dotenv.config();
 connectDB();
 const app = express();
-
+app.use(express.json());
 app.use(cors());
-app.use("/spaces", spaceRoutes);
+app.use("/api/spaces", spaceRoutes);
 app.use("/bookings", bookingRoutes);
-app.use("/auth", authRoutes);
+app.use("/api/auth", authRoutes);
 app.use(express.json());
 app.use("/uploads", express.static("uploads"));
 

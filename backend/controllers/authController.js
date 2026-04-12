@@ -1,36 +1,57 @@
 const User = require("../models/User");
-const bcrypt = require("bcrypt");
-const jwt = require("jsonwebtoken");
-
 exports.register = async (req, res) => {
-  const { name, email, password, role } = req.body;
+  try {
+    const { name, email, password } = req.body;
 
-  const hashedPassword = await bcrypt.hash(password, 10);
+    const user = new User({
+      name,
+      email,
+      password,
+      role: "both" // 👈 user can do both
+    });
 
-  const user = await User.create({
-    name,
-    email,
-    password: hashedPassword,
-    role
-  });
+    await user.save();
 
-  res.json(user);
+    res.json({ message: "Registered successfully" });
+
+  } catch (err) {
+    res.status(500).json({ message: "Error registering" });
+  }
 };
 
 exports.login = async (req, res) => {
-  const { email, password } = req.body;
+  try {
+    const { email, password } = req.body;
+    console.log("Login attempt:", email);
 
-  const user = await User.findOne({ email });
 
-  if (!user) return res.status(400).json("User not found");
+    // 🔍 Find user
+    const user = await User.findOne({ email });
 
-  const isMatch = await bcrypt.compare(password, user.password);
+    // ❌ USER NOT FOUND
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found"
+      });
+    }
 
-  if (!isMatch) return res.status(400).json("Invalid credentials");
+    // ❌ WRONG PASSWORD
+    if (user.password !== password) {
+      return res.status(401).json({
+        message: "Invalid password"
+      });
+    }
 
-  const token = jwt.sign({ id: user._id }, "secret", {
-    expiresIn: "1d"
-  });
+    // ✅ SUCCESS
+    res.status(200).json({
+      message: "Login successful",
+      user
+    });
 
-  res.json({ token, user });
+  } catch (error) {
+    console.error("LOGIN ERROR:", error); // 🔥 VERY IMPORTANT
+    res.status(500).json({
+      message: "Server error"
+    });
+  }
 };
